@@ -161,7 +161,7 @@
     style={scrollY > 40 ? 'background:rgba(10,14,26,0.92);backdrop-filter:blur(20px);border-bottom:1px solid rgba(30,144,255,0.12);' : ''}>
 
     <a href="/" class="flex items-center no-underline" style="font-family:'Playfair Display',serif;">
-      <span class="text-xl font-bold text-[#b7c4ff]">premuim-pro</span>
+      <span class="text-xl font-bold text-[#b7c4ff]">premium-pro</span>
       <span class="text-xl font-bold text-[#e6c364]">-trader</span>
     </a>
 
