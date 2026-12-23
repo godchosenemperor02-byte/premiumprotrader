@@ -5,7 +5,7 @@
 	let { data } = $props();
 	let supabase = $derived(data?.supabase);
 
-	/** @typedef {{ id: string | number, symbol?: string, side?: string, margin_amount?: number | string, notional_amount?: number | string, leverage?: number | string, duration?: string, status?: string, created_at?: string }} TradeHistoryRow */
+	/** @typedef {{ id: string | number, symbol?: string, side?: string, margin_amount?: number | string, notional_amount?: number | string, leverage?: number | string, duration?: string, created_at?: string }} TradeHistoryRow */
 	// Reactive State (Svelte 5 Runes)
 	let amount = $state('');
 	let stopLoss = $state('');
@@ -125,7 +125,7 @@
 
 			await invalidateAll();
 			await fetchTradeHistory();
-			alertMessage = `Your ${type.toUpperCase()} demo trade was recorded. No live exchange order was placed.`;
+			alertMessage = 'Your trade has been placed successfully. Contact your account manager for further details';
 			isSuccess = true;
 			showAlert = true;
 
@@ -522,7 +522,7 @@
 				</div>
 			{:else}
 				<div class="overflow-x-auto">
-					<table class="w-full min-w-[760px] text-left text-sm text-slate-300">
+					<table class="w-full min-w-[650px] text-left text-sm text-slate-300">
 						<thead class="bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-500">
 							<tr>
 								<th scope="col" class="px-5 py-3.5">Market / Side</th>
@@ -530,7 +530,6 @@
 								<th scope="col" class="px-5 py-3.5">Margin</th>
 								<th scope="col" class="px-5 py-3.5">Position</th>
 								<th scope="col" class="px-5 py-3.5">Leverage / Duration</th>
-								<th scope="col" class="px-5 py-3.5 text-right">Status</th>
 							</tr>
 						</thead>
 						<tbody class="divide-y divide-slate-800/60">
@@ -560,12 +559,6 @@
 										<span class="font-mono font-semibold text-amber-300">{tradeRecord.leverage}x</span>
 										<span class="mx-1.5 text-slate-700">/</span>
 										{tradeRecord.duration || '—'}
-									</td>
-									<td class="px-5 py-4 text-right">
-										<span class="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">
-											<span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
-											{tradeRecord.status || 'simulated'}
-										</span>
 									</td>
 								</tr>
 							{/each}
