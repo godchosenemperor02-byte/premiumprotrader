@@ -1,9 +1,10 @@
 <script>
 	import { onMount } from "svelte";
 	import { Card, CardContent, CardHeader, CardTitle } from "$lib/components/ui/card";
-	let supabase = $derived(data?.supabase);
 	let { data } = $props();
+	let supabase = $derived(data?.supabase);
 
+	/** @typedef {{ id: string | number, symbol?: string, side?: string, margin_amount?: number | string, notional_amount?: number | string, leverage?: number | string, duration?: string, status?: string, created_at?: string }} TradeHistoryRow */
 	// Reactive State (Svelte 5 Runes)
 	let amount = $state('');
 	let stopLoss = $state('');
@@ -15,18 +16,66 @@
 	let isSuccess = $state(true);
 	let isFullscreen = $state(false);
 	let isLoading = $state(false);
+	/** @type {TradeHistoryRow[]} */
+	let trades = $state([]);
+	let isLoadingHistory = $state(true);
+	let historyError = $state('');
 
+	/** @type {HTMLDivElement | undefined} */
 	let chartCardRef;
+	/** @type {ReturnType<typeof setTimeout> | undefined} */
 	let timer;
 
+	let userId = $derived(data?.session?.user?.id || data?.profile?.id);
 	const leverageOptions = ['1x', '2x', '5x', '10x', '25x', '50x', '100x'];
 	const durationOptions = ['5m', '15m', '30m', '1h', '4h', '1d', '1w'];
+
+	$effect(() => {
+		if (supabase && userId) {
+			fetchTradeHistory();
+		}
+	});
+
+	async function fetchTradeHistory() {
+		if (!supabase || !userId) return;
+
+		isLoadingHistory = true;
+		historyError = '';
+
+		try {
+			const { data: rows, error } = await supabase
+				.from('trades')
+				.select('*')
+				.eq('user_id', userId)
+				.order('created_at', { ascending: false });
+
+			if (error) throw error;
+			trades = rows ?? [];
+		} catch (error) {
+			console.error('Error fetching trade history:', error);
+			historyError = getErrorMessage(error, 'Unable to load trade history.');
+		} finally {
+			isLoadingHistory = false;
+		}
+	}
+
+	/**
+	 * @param {unknown} error
+	 * @param {string} fallback
+	 */
+	function getErrorMessage(error, fallback) {
+		if (error && typeof error === 'object' && 'message' in error && typeof error.message === 'string') {
+			return error.message;
+		}
+		return fallback;
+	}
 
 	const handleMax = () => {
 		amount = data.profile?.capital ?? 0;
 	};
 
 	// Function to deduct capital in Supabase
+	/** @param {number} tradeAmount */
 	async function deductCapital(tradeAmount) {
 		const userId = data.profile?.id;
 		if (!userId) {
@@ -49,12 +98,25 @@
 		data.profile.capital = newCapital;
 	}
 
+	/** @param {'buy' | 'sell'} type */
 	const trade = async (type) => {
 		const tradeAmount = parseFloat(amount);
 		const userCapital = parseFloat(data.profile?.capital ?? 0);
+		const parsedStopLoss = stopLoss ? Number(stopLoss) : null;
+		const parsedTakeProfit = takeProfit ? Number(takeProfit) : null;
 
 		if (!tradeAmount || tradeAmount <= 0) {
 			alertMessage = "Please enter a valid trade amount.";
+			isSuccess = false;
+			showAlert = true;
+			return;
+		}
+
+		if (
+			(parsedStopLoss !== null && (!Number.isFinite(parsedStopLoss) || parsedStopLoss <= 0)) ||
+			(parsedTakeProfit !== null && (!Number.isFinite(parsedTakeProfit) || parsedTakeProfit <= 0))
+		) {
+			alertMessage = "Stop loss and take profit must be positive price values.";
 			isSuccess = false;
 			showAlert = true;
 			return;
@@ -71,17 +133,51 @@
 		isLoading = true;
 
 		try {
-			// Deduct capital from Supabase
 			await deductCapital(tradeAmount);
 
-			alertMessage = `Your ${type.toUpperCase()} trade for ${data.profile?.currency || '$'}${tradeAmount.toLocaleString()} with ${leverage} leverage for ${duration} has been placed. Contact your account manager for details.`;
+			try {
+				const { error } = await supabase.from('trades').insert({
+					user_id: userId,
+					symbol: 'BTC/USDT',
+					side: type,
+					margin_amount: tradeAmount,
+					leverage: parseInt(leverage, 10),
+					notional_amount: tradeAmount * parseInt(leverage, 10),
+					duration,
+					stop_loss: parsedStopLoss,
+					take_profit: parsedTakeProfit,
+					status: 'simulated',
+					created_at: new Date().toISOString()
+				});
+
+				if (error) throw error;
+			} catch (tradeError) {
+				const restoredCapital = Number(data.profile.capital) + tradeAmount;
+				const refundError = await supabase
+					.from('profiles')
+					.update({ capital: restoredCapital })
+					.eq('id', userId);
+
+				if (refundError.error) {
+					throw new Error(
+						`Trade history could not be saved, and the capital refund failed: ${refundError.error.message}`
+					);
+				}
+
+				data.profile.capital = restoredCapital;
+				throw tradeError;
+			}
+
+			await fetchTradeHistory();
+			alertMessage = `Your ${type.toUpperCase()} demo trade was recorded. No live exchange order was placed.`;
 			isSuccess = true;
 			showAlert = true;
 
-			// Clear amount after successful trade
 			amount = '';
+			stopLoss = '';
+			takeProfit = '';
 		} catch (error) {
-			alertMessage = `Trade failed: ${error.message}`;
+			alertMessage = `Trade failed: ${getErrorMessage(error, 'An unexpected error occurred.')}`;
 			isSuccess = false;
 			showAlert = true;
 		} finally {
@@ -93,6 +189,28 @@
 			}, 5000);
 		}
 	};
+
+	/** @param {string | null | undefined} value */
+	const formatDate = (value) => {
+		if (!value) return '—';
+		const date = new Date(value);
+		return Number.isNaN(date.getTime())
+			? '—'
+			: date.toLocaleString(undefined, {
+					month: 'short',
+					day: 'numeric',
+					year: 'numeric',
+					hour: '2-digit',
+					minute: '2-digit'
+				});
+	};
+
+	/** @param {number | string | null | undefined} value */
+	const formatMoney = (value) =>
+		`${data.profile?.currency || '$'}${Number(value ?? 0).toLocaleString(undefined, {
+			minimumFractionDigits: 2,
+			maximumFractionDigits: 2
+		})}`;
 
 	// Toggle Fullscreen Functionality
 	async function toggleFullscreen() {
@@ -166,7 +284,7 @@
 		<div class="space-y-1">
 			<h1 class="text-3xl font-extrabold tracking-tight text-white font-serif">Live Trading</h1>
 			<p class="text-slate-400 text-sm">
-				Professional trading terminal powered by real-time market orderbooks.
+				BTC/USDT market chart and simulated leveraged order tools.
 			</p>
 		</div>
 
@@ -227,8 +345,8 @@
 		<CardHeader class="border-b border-slate-800/60 py-4">
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 				<div>
-					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Quick Trade Execution</CardTitle>
-					<p class="text-xs text-slate-400 mt-0.5">Execute leveraged orders with customized stop parameters</p>
+					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Quick Trade</CardTitle>
+					<p class="text-xs text-slate-400 mt-0.5">Record simulated BTC/USDT orders with custom risk parameters</p>
 				</div>
 				<div class="flex items-center gap-2 self-start sm:self-auto px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
 					<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -354,7 +472,8 @@
 				<button
 					type="button"
 					onclick={() => trade('buy')}
-					class="py-3 px-4 bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+					disabled={isLoading}
+					class="py-3 px-4 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
 				>
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6" />
@@ -365,7 +484,8 @@
 				<button
 					type="button"
 					onclick={() => trade('sell')}
-					class="py-3 px-4 bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
+					disabled={isLoading}
+					class="py-3 px-4 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 disabled:cursor-not-allowed text-white font-bold text-sm rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center gap-2 cursor-pointer"
 				>
 					<svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
 						<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 17h8m0 0v-8m0 8l-8-8-4 4-6-6" />
@@ -399,6 +519,107 @@
 					Set stop loss and take profit parameters prior to order dispatch to automate risk mitigation.
 				</p>
 			</div>
+		</CardContent>
+	</Card>
+
+	<!-- Trade History -->
+	<Card class="bg-slate-900/60 border-slate-800/80 backdrop-blur-md shadow-sm overflow-hidden">
+		<CardHeader class="border-b border-slate-800/60 py-5">
+			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+				<div>
+					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Trade History</CardTitle>
+					<p class="text-xs text-slate-400 mt-1">Your most recent submitted demo orders</p>
+				</div>
+				<button
+					type="button"
+					onclick={fetchTradeHistory}
+					disabled={isLoadingHistory}
+					class="self-start sm:self-auto inline-flex items-center gap-2 rounded-lg border border-slate-700/80 bg-slate-950/50 px-3 py-2 text-xs font-semibold text-slate-300 transition-colors hover:border-slate-600 hover:text-white disabled:cursor-not-allowed disabled:opacity-50"
+				>
+					<svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+						<path d="M20 7v5h-5" />
+						<path d="M4 17v-5h5" />
+						<path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2" />
+					</svg>
+					{isLoadingHistory ? 'Refreshing…' : 'Refresh'}
+				</button>
+			</div>
+		</CardHeader>
+		<CardContent class="p-0">
+			{#if isLoadingHistory && trades.length === 0}
+				<div class="px-6 py-12 text-center text-sm text-slate-400" role="status">Loading trade history…</div>
+			{:else if historyError}
+				<div class="px-6 py-10 text-center" role="alert">
+					<p class="text-sm font-medium text-rose-300">{historyError}</p>
+					<p class="mt-1 text-xs text-slate-500">Check the trades table permissions and try again.</p>
+				</div>
+			{:else if trades.length === 0}
+				<div class="mx-5 my-6 rounded-xl border border-dashed border-slate-700/80 px-5 py-10 text-center">
+					<div class="mx-auto mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-slate-800/80 text-slate-400">
+						<svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+							<path d="M3 3v18h18" />
+							<path d="m19 9-5 5-4-4-3 3" />
+						</svg>
+					</div>
+					<p class="text-sm font-semibold text-slate-200">No trades yet</p>
+					<p class="mt-1 text-xs text-slate-500">Your submitted demo orders will appear here.</p>
+				</div>
+			{:else}
+				<div class="overflow-x-auto">
+					<table class="w-full min-w-[760px] text-left text-sm text-slate-300">
+						<thead class="bg-slate-950/60 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+							<tr>
+								<th scope="col" class="px-5 py-3.5">Market / Side</th>
+								<th scope="col" class="px-5 py-3.5">Date</th>
+								<th scope="col" class="px-5 py-3.5">Margin</th>
+								<th scope="col" class="px-5 py-3.5">Position</th>
+								<th scope="col" class="px-5 py-3.5">Leverage / Duration</th>
+								<th scope="col" class="px-5 py-3.5 text-right">Status</th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-slate-800/60">
+							{#each trades as tradeRecord (tradeRecord.id)}
+								<tr class="transition-colors hover:bg-slate-800/30">
+									<td class="px-5 py-4">
+										<div class="flex items-center gap-3">
+											<span class={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-xs font-bold ${
+												tradeRecord.side?.toLowerCase() === 'buy'
+													? 'bg-emerald-500/10 text-emerald-400'
+													: 'bg-rose-500/10 text-rose-400'
+											}`}>
+												{tradeRecord.side?.toLowerCase() === 'buy' ? '↗' : '↘'}
+											</span>
+											<div>
+												<p class="font-semibold text-slate-100">{tradeRecord.symbol || 'BTC/USDT'}</p>
+												<p class={`mt-0.5 text-[10px] font-bold uppercase tracking-wider ${
+													tradeRecord.side?.toLowerCase() === 'buy' ? 'text-emerald-400' : 'text-rose-400'
+												}`}>{tradeRecord.side || '—'}</p>
+											</div>
+										</div>
+									</td>
+									<td class="whitespace-nowrap px-5 py-4 text-xs text-slate-400">{formatDate(tradeRecord.created_at)}</td>
+									<td class="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-slate-200">{formatMoney(tradeRecord.margin_amount)}</td>
+									<td class="whitespace-nowrap px-5 py-4 font-mono text-xs font-semibold text-blue-300">{formatMoney(tradeRecord.notional_amount)}</td>
+									<td class="whitespace-nowrap px-5 py-4 text-xs text-slate-300">
+										<span class="font-mono font-semibold text-amber-300">{tradeRecord.leverage}x</span>
+										<span class="mx-1.5 text-slate-700">/</span>
+										{tradeRecord.duration || '—'}
+									</td>
+									<td class="px-5 py-4 text-right">
+										<span class="inline-flex items-center gap-1.5 rounded-full border border-blue-500/20 bg-blue-500/10 px-2.5 py-1 text-[10px] font-bold uppercase tracking-wide text-blue-300">
+											<span class="h-1.5 w-1.5 rounded-full bg-blue-400"></span>
+											{tradeRecord.status || 'simulated'}
+										</span>
+									</td>
+								</tr>
+							{/each}
+						</tbody>
+					</table>
+				</div>
+				<p class="border-t border-slate-800/60 px-5 py-3 text-[11px] leading-relaxed text-slate-500">
+					These are simulated orders recorded for your account; they are not sent to a live exchange.
+				</p>
+			{/if}
 		</CardContent>
 	</Card>
 
