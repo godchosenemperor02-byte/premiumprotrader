@@ -177,6 +177,7 @@
 			// The database deducts capital and records the trade in one transaction
 			const { error } = await supabase.rpc('place_demo_trade', {
 				p_side: type,
+				p_symbol: activeMarket.label,
 				p_margin: tradeAmount,
 				p_leverage: parseInt(leverage, 10),
 				p_duration: duration,
@@ -270,7 +271,7 @@
 			locale: "en",
 			enable_publishing: false,
 			hide_side_toolbar: false,
-			allow_symbol_change: true,
+			allow_symbol_change: false,
 			calendar: false,
 			backgroundColor: "rgba(15, 23, 42, 0.6)",
 			gridColor: "rgba(30, 41, 59, 0.5)",
@@ -374,7 +375,7 @@
 				</div>
 				<div class="flex items-center gap-2 self-start sm:self-auto px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
 					<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-					<span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Market Open</span>
+					<span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Demo Mode</span>
 				</div>
 			</div>
 		</CardHeader>
@@ -393,6 +394,7 @@
 							aria-label={`Select ${group.label} market`}
 							bind:value={selectedSymbols[category]}
 							onchange={() => selectMarket(category)}
+							onfocus={() => selectedCategory !== category && selectMarket(category)}
 							class="w-full cursor-pointer appearance-none rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-blue-500/50 focus:border-blue-500/80 focus:outline-none"
 						>
 							{#each group.symbols as market}
@@ -565,7 +567,7 @@
 			<div class="p-3 bg-slate-950/40 border border-slate-800/60 rounded-lg">
 				<p class="text-xs text-slate-400 leading-relaxed flex items-center gap-2">
 					<span class="text-blue-400 font-bold shrink-0">⚡ Tip:</span>
-					Set stop loss and take profit parameters prior to order dispatch to automate risk mitigation.
+					Stop loss and take profit levels are recorded with your demo order.
 				</p>
 			</div>
 		</CardContent>
@@ -638,7 +640,7 @@
 												{tradeRecord.side?.toLowerCase() === 'buy' ? '↗' : '↘'}
 											</span>
 											<div>
-											<p class="font-semibold text-slate-100">{tradeRecord.symbol || activeMarket.label}</p>
+											<p class="font-semibold text-slate-100">{tradeRecord.symbol || '—'}</p>
 												<p class={`mt-0.5 text-[10px] font-bold uppercase tracking-wider ${
 													tradeRecord.side?.toLowerCase() === 'buy' ? 'text-emerald-400' : 'text-rose-400'
 												}`}>{tradeRecord.side || '—'}</p>
