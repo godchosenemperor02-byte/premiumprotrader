@@ -296,21 +296,57 @@
 
 </div>
 
-  <!-- Signal Strength Bar -->
-  <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md shadow-sm">
-    <div class="flex items-center justify-between mb-3">
-      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Signal Strength</span>
-      <div class="flex items-center gap-2">
-        <span class="text-base font-bold text-slate-200 font-mono">{signalStrength.strength}%</span>
-        <span class={`text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 ${getTextColorClass(signalStrength.strength)}`}>
-          {signalStrength.status}
-        </span>
+  <!-- Signal Strength & Subscription Cards -->
+<div class="grid grid-cols-2 gap-3">
+
+  <!-- Signal Strength Card -->
+  <div class="min-w-0 p-3 sm:p-4 rounded-xl bg-slate-900/60 backdrop-blur-md shadow-sm">
+    <div class="flex items-center gap-2 mb-2">
+      <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-blue-500/10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-blue-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 20h.01M7 20v-4m5 4v-8m5 8V8m5 12V4" />
+        </svg>
       </div>
+      <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+        Signal
+      </span>
     </div>
-    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-      <div class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(signalStrength.strength)} transition-all duration-500 ease-out`} style="width: {signalStrength.strength}%;"></div>
+
+    <div class="flex items-baseline gap-1">
+      <span class="text-2xl sm:text-3xl font-extrabold font-mono text-slate-100">
+        {signalStrength.strength}
+      </span>
+      <span class="text-sm font-semibold text-slate-400">%</span>
     </div>
+
+    <p class={`text-[10px] font-semibold mt-1 ${getTextColorClass(signalStrength.strength)}`}>
+      {signalStrength.status}
+    </p>
   </div>
+
+  <!-- Subscription Plan Card -->
+  <div class="min-w-0 p-3 sm:p-4 rounded-xl bg-slate-900/60 backdrop-blur-md shadow-sm">
+    <div class="flex items-center gap-2 mb-2">
+      <div class="flex items-center justify-center w-8 h-8 rounded-lg bg-purple-500/10">
+        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-purple-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8c-1.5 0-3 .7-3 2s1.5 2 3 2 3 .7 3 2-1.5 2-3 2m0-10V6m0 12v-2m9-4a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z" />
+        </svg>
+      </div>
+      <span class="text-[10px] sm:text-xs font-bold uppercase tracking-wider text-slate-400">
+        Subscription
+      </span>
+    </div>
+
+    <p class="text-base sm:text-xl font-bold text-white truncate">
+      {data.profile?.subscription || 'Basic'}
+    </p>
+
+    <p class="text-[10px] text-slate-500 mt-1">
+      Active plan 
+    </p>
+  </div>
+
+</div>
 
   <!-- Quick Actions (Full-width & Stacked Vertically on Mobile, Just Above Charts) -->
   <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
