@@ -30,6 +30,68 @@
 	let userId = $derived(data?.session?.user?.id || data?.profile?.id);
 	const leverageOptions = ['1x', '2x', '5x', '10x', '25x', '50x', '100x'];
 	const durationOptions = ['5m', '15m', '30m', '1h', '4h', '1d', '1w'];
+	const marketGroups = {
+		forex: {
+			label: 'Forex',
+			symbols: [
+				{ symbol: 'FX:EURUSD', label: 'EUR/USD', description: 'Euro / U.S. Dollar' },
+				{ symbol: 'FX:GBPUSD', label: 'GBP/USD', description: 'British Pound / U.S. Dollar' },
+				{ symbol: 'FX:USDJPY', label: 'USD/JPY', description: 'U.S. Dollar / Japanese Yen' },
+				{ symbol: 'FX:USDCHF', label: 'USD/CHF', description: 'U.S. Dollar / Swiss Franc' },
+				{ symbol: 'FX:AUDUSD', label: 'AUD/USD', description: 'Australian Dollar / U.S. Dollar' },
+				{ symbol: 'FX:USDCAD', label: 'USD/CAD', description: 'U.S. Dollar / Canadian Dollar' },
+				{ symbol: 'FX:NZDUSD', label: 'NZD/USD', description: 'New Zealand Dollar / U.S. Dollar' },
+				{ symbol: 'FX:EURGBP', label: 'EUR/GBP', description: 'Euro / British Pound' },
+				{ symbol: 'FX:EURJPY', label: 'EUR/JPY', description: 'Euro / Japanese Yen' },
+				{ symbol: 'FX:GBPJPY', label: 'GBP/JPY', description: 'British Pound / Japanese Yen' }
+			]
+		},
+		stocks: {
+			label: 'Stocks',
+			symbols: [
+				{ symbol: 'NASDAQ:AAPL', label: 'AAPL', description: 'Apple Inc.' },
+				{ symbol: 'NASDAQ:MSFT', label: 'MSFT', description: 'Microsoft Corporation' },
+				{ symbol: 'NASDAQ:NVDA', label: 'NVDA', description: 'NVIDIA Corporation' },
+				{ symbol: 'NASDAQ:AMZN', label: 'AMZN', description: 'Amazon.com, Inc.' },
+				{ symbol: 'NASDAQ:GOOGL', label: 'GOOGL', description: 'Alphabet Inc.' },
+				{ symbol: 'NASDAQ:META', label: 'META', description: 'Meta Platforms, Inc.' },
+				{ symbol: 'NASDAQ:TSLA', label: 'TSLA', description: 'Tesla, Inc.' },
+				{ symbol: 'NYSE:BRK.B', label: 'BRK.B', description: 'Berkshire Hathaway Inc.' },
+				{ symbol: 'NASDAQ:AVGO', label: 'AVGO', description: 'Broadcom Inc.' },
+				{ symbol: 'NYSE:LLY', label: 'LLY', description: 'Eli Lilly and Company' }
+			]
+		},
+		crypto: {
+			label: 'Crypto',
+			symbols: [
+				{ symbol: 'BINANCE:BTCUSDT', label: 'BTC/USDT', description: 'Bitcoin / Tether' },
+				{ symbol: 'BINANCE:ETHUSDT', label: 'ETH/USDT', description: 'Ethereum / Tether' },
+				{ symbol: 'BINANCE:BNBUSDT', label: 'BNB/USDT', description: 'BNB / Tether' },
+				{ symbol: 'BINANCE:SOLUSDT', label: 'SOL/USDT', description: 'Solana / Tether' },
+				{ symbol: 'BINANCE:XRPUSDT', label: 'XRP/USDT', description: 'XRP / Tether' },
+				{ symbol: 'BINANCE:DOGEUSDT', label: 'DOGE/USDT', description: 'Dogecoin / Tether' },
+				{ symbol: 'BINANCE:ADAUSDT', label: 'ADA/USDT', description: 'Cardano / Tether' },
+				{ symbol: 'BINANCE:TRXUSDT', label: 'TRX/USDT', description: 'TRON / Tether' },
+				{ symbol: 'BINANCE:LINKUSDT', label: 'LINK/USDT', description: 'Chainlink / Tether' },
+				{ symbol: 'BINANCE:AVAXUSDT', label: 'AVAX/USDT', description: 'Avalanche / Tether' }
+			]
+		}
+	};
+	/** @typedef {'forex' | 'stocks' | 'crypto'} MarketCategory */
+	/** @type {MarketCategory[]} */
+	const marketCategories = ['forex', 'stocks', 'crypto'];
+	/** @type {MarketCategory} */
+	let selectedCategory = $state('forex');
+	/** @type {Record<MarketCategory, string>} */
+	let selectedSymbols = $state({
+		forex: 'FX:EURUSD',
+		stocks: 'NASDAQ:AAPL',
+		crypto: 'BINANCE:BTCUSDT'
+	});
+	let activeMarket = $derived(
+		marketGroups[selectedCategory].symbols.find((market) => market.symbol === selectedSymbols[selectedCategory]) ??
+			marketGroups[selectedCategory].symbols[0]
+	);
 
 	$effect(() => {
 		if (supabase && userId) {
@@ -189,7 +251,7 @@
 	}
 
 	// Safe TradingView script injector
-	function loadTradingViewScript() {
+	function loadTradingViewScript(symbol = activeMarket.symbol) {
 		const container = document.getElementById("tv-advanced-chart");
 		if (!container) return;
 		container.innerHTML = "";
@@ -200,7 +262,7 @@
 		script.async = true;
 		script.innerHTML = JSON.stringify({
 			autosize: true,
-			symbol: "BINANCE:BTCUSDT",
+			symbol,
 			interval: "1",
 			timezone: "Etc/UTC",
 			theme: "dark",
@@ -217,6 +279,12 @@
 			support_host: "https://www.tradingview.com"
 		});
 		container.appendChild(script);
+	}
+
+	/** @param {'forex' | 'stocks' | 'crypto'} category */
+	function selectMarket(category) {
+		selectedCategory = category;
+		loadTradingViewScript(activeMarket.symbol);
 	}
 
 	onMount(() => {
@@ -240,7 +308,7 @@
 		<div class="space-y-1">
 			<h1 class="text-3xl font-extrabold tracking-tight text-white font-serif">Live Trading</h1>
 			<p class="text-slate-400 text-sm">
-				BTC/USDT market chart and simulated leveraged order tools.
+				Market chart and simulated leveraged order tools.
 			</p>
 		</div>
 
@@ -302,7 +370,7 @@
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 				<div>
 					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Quick Trade</CardTitle>
-					<p class="text-xs text-slate-400 mt-0.5">Record simulated BTC/USDT orders with custom risk parameters</p>
+					<p class="text-xs text-slate-400 mt-0.5">Configure a simulated {activeMarket.label} order with custom risk parameters</p>
 				</div>
 				<div class="flex items-center gap-2 self-start sm:self-auto px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
 					<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
@@ -312,20 +380,45 @@
 		</CardHeader>
 
 		<CardContent class="p-6 space-y-6">
-			<!-- Pair Banner -->
+			<!-- Market Selectors -->
+			<div class="grid grid-cols-1 gap-2 sm:grid-cols-3">
+				{#each marketCategories as category}
+					{@const group = marketGroups[category]}
+					<div class="rounded-xl border border-slate-800/80 bg-slate-950/40 p-3 transition-colors hover:border-slate-700">
+						<label for={`market-${category}`} class="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-slate-400">
+							{group.label}
+						</label>
+						<select
+							id={`market-${category}`}
+							aria-label={`Select ${group.label} market`}
+							bind:value={selectedSymbols[category]}
+							onchange={() => selectMarket(category)}
+							class="w-full cursor-pointer appearance-none rounded-lg border border-slate-800 bg-slate-900 px-3 py-2 text-xs font-semibold text-slate-100 transition-colors hover:border-blue-500/50 focus:border-blue-500/80 focus:outline-none"
+						>
+							{#each group.symbols as market}
+								<option value={market.symbol} class="bg-slate-900 text-slate-200">
+									{market.label} · {market.description}
+								</option>
+							{/each}
+						</select>
+					</div>
+				{/each}
+			</div>
+
+			<!-- Selected Market -->
 			<div class="flex items-center justify-between bg-slate-950/40 p-4 rounded-xl border border-slate-800/80">
 				<div class="flex items-center gap-3.5">
-					<div class="w-10 h-10 bg-amber-500/10 border border-amber-500/20 rounded-full flex items-center justify-center text-amber-400 font-bold font-mono">
-						₿
+					<div class="w-10 h-10 bg-blue-500/10 border border-blue-500/20 rounded-full flex items-center justify-center text-blue-400 font-bold font-mono">
+						{activeMarket.label.slice(0, 1)}
 					</div>
 					<div>
-						<p class="text-sm font-bold text-white font-mono leading-none">BTC/USDT</p>
-						<p class="text-xs text-slate-400 mt-1">Bitcoin / Tether Perpetual</p>
+						<p class="text-sm font-bold text-white font-mono leading-none">{activeMarket.label}</p>
+						<p class="text-xs text-slate-400 mt-1">{activeMarket.description} · {marketGroups[selectedCategory].label}</p>
 					</div>
 				</div>
 				<div class="text-right">
-					<span class="text-xs font-semibold text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-1 rounded-lg">
-						+1.24%
+					<span class="text-xs font-semibold text-blue-300 bg-blue-500/10 border border-blue-500/20 px-2.5 py-1 rounded-lg">
+						{marketGroups[selectedCategory].label}
 					</span>
 				</div>
 			</div>
