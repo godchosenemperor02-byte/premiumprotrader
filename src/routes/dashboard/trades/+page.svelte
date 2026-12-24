@@ -579,7 +579,7 @@
 			<div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
 				<div>
 					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Trade History</CardTitle>
-					<p class="text-xs text-slate-400 mt-1">Your most recent submitted demo orders</p>
+					<p class="text-xs text-slate-400 mt-1">Your most recent submitted Trade orders</p>
 				</div>
 				<button
 					type="button"
