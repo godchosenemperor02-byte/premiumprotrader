@@ -638,7 +638,7 @@
 												{tradeRecord.side?.toLowerCase() === 'buy' ? '↗' : '↘'}
 											</span>
 											<div>
-												<p class="font-semibold text-slate-100">{tradeRecord.symbol || 'BTC/USDT'}</p>
+											<p class="font-semibold text-slate-100">{tradeRecord.symbol || activeMarket.label}</p>
 												<p class={`mt-0.5 text-[10px] font-bold uppercase tracking-wider ${
 													tradeRecord.side?.toLowerCase() === 'buy' ? 'text-emerald-400' : 'text-rose-400'
 												}`}>{tradeRecord.side || '—'}</p>
