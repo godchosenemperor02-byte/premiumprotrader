@@ -184,16 +184,7 @@
 </script>
 
 <div class="max-w-[1600px] mx-auto p-3 sm:p-5 lg:p-8 space-y-5 sm:space-y-6 text-slate-100">
-  <!-- Dashboard Header -->
-  <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-slate-800/60 pb-4">
-    <div>
-      <h1 class="text-3xl font-extrabold tracking-tight text-white font-serif">Trading Overview</h1>
-      <p class="text-slate-400 text-sm mt-1">
-        Welcome back, <span class="font-semibold text-slate-200">{data.profile?.first_name || 'User'}</span>. Here's your portfolio activity today.
-      </p>
-    </div>
-  </div>
-
+  
   <!-- KYC Verification Status -->
   <div
     class={`flex items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border ${
