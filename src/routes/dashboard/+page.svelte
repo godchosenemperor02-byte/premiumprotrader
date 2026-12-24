@@ -246,59 +246,64 @@
     {/if}
   </div>
 
-  <!-- Unified Balances & Market Sentiment Card -->
-  <div class="relative w-full overflow-hidden rounded-2xl bg-transparent border p-5 sm:p-6 shadow-lg">
-    <!-- Top Balances Row -->
-    <div class="relative z-10 grid grid-cols-3 gap-3 sm:gap-6">
-      {#each stats as stat, i}
-        <div class={`${i === 1 ? 'text-center' : i === 2 ? 'text-right' : 'text-left'}`}>
-          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-blue-200/80">
-            {stat.label}
-          </p>
-          <p class="text-lg sm:text-2xl font-extrabold text-white font-mono tracking-tight mt-1">
-            {data.profile?.currency || '$'}{stat.value}
-          </p>
-          <p class={`text-[11px] font-semibold mt-0.5 ${stat.up ? 'text-emerald-300' : 'text-rose-300'}`}>
-            {stat.change}
-          </p>
-        </div>
-      {/each}
+ <!-- Unified Balances & Market Sentiment Card -->
+<div class="relative w-full overflow-hidden rounded-2xl bg-transparent p-4 sm:p-6 shadow-lg">
+
+  <!-- Top Balances Row -->
+  <div class="relative z-10 grid grid-cols-3 items-start gap-2 sm:gap-4">
+    {#each stats as stat, i}
+      <div class={`min-w-0 ${i === 0 ? 'text-left' : i === 1 ? 'text-center' : 'text-right'}`}>
+        <p class="text-[9px] sm:text-[11px] font-semibold uppercase tracking-wider text-blue-200/80 truncate">
+          {stat.label}
+        </p>
+
+        <p class="text-sm sm:text-xl font-bold text-white font-mono tracking-tight mt-1 whitespace-nowrap">
+          {data.profile?.currency || '$'}{stat.value}
+        </p>
+
+        <p class={`text-[10px] sm:text-[11px] font-semibold mt-1 whitespace-nowrap ${stat.up ? 'text-emerald-300' : 'text-rose-300'}`}>
+          {stat.change}
+        </p>
+      </div>
+    {/each}
+  </div>
+
+  <!-- Subtle Decorative Wave Graphic -->
+  <div class="relative z-0 my-4 sm:my-5 h-8 sm:h-12 w-full opacity-50 pointer-events-none">
+    <svg viewBox="0 0 600 60" fill="none" preserveAspectRatio="none" class="w-full h-full">
+      <path
+        d="M0 40 C 120 40, 180 42, 260 22 C 340 5, 420 35, 600 18"
+        stroke="rgba(147, 197, 253, 0.7)"
+        stroke-width="2"
+        stroke-linecap="round"
+      />
+      <path
+        d="M0 45 C 150 45, 220 48, 300 32 C 380 18, 460 38, 600 28"
+        stroke="rgba(191, 219, 254, 0.35)"
+        stroke-width="1.5"
+        stroke-linecap="round"
+      />
+    </svg>
+  </div>
+
+  <!-- Market Sentiment Bar -->
+  <div class="relative z-10 space-y-2.5">
+    <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+      <div
+        class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(marketSentiment.strength)} transition-all duration-500 ease-out`}
+        style="width: {marketSentiment.strength}%;"
+      ></div>
     </div>
 
-    <!-- Subtle Decorative Wave Graphic -->
-    <div class="relative z-0 my-4 sm:my-5 h-10 sm:h-12 w-full opacity-50 pointer-events-none">
-      <svg viewBox="0 0 600 60" fill="none" preserveAspectRatio="none" class="w-full h-full">
-        <path
-          d="M0 40 C 120 40, 180 42, 260 22 C 340 5, 420 35, 600 18"
-          stroke="rgba(147, 197, 253, 0.7)"
-          stroke-width="2"
-          stroke-linecap="round"
-        />
-        <path
-          d="M0 45 C 150 45, 220 48, 300 32 C 380 18, 460 38, 600 28"
-          stroke="rgba(191, 219, 254, 0.35)"
-          stroke-width="1.5"
-          stroke-linecap="round"
-        />
-      </svg>
-    </div>
-
-    <!-- Market Sentiment Bar (Inside Unified Card) -->
-    <div class="relative z-10 space-y-2.5">
-      <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
-        <div
-          class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(marketSentiment.strength)} transition-all duration-500 ease-out`}
-          style="width: {marketSentiment.strength}%;"
-        ></div>
-      </div>
-      <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase text-blue-100/90">
-        <span>Market Sentiment ({marketSentiment.strength}%)</span>
-        <span class={`text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-900/50 ${getTextColorClass(marketSentiment.strength)}`}>
-          {marketSentiment.status}
-        </span>
-      </div>
+    <div class="flex flex-wrap items-center justify-center gap-2 text-[10px] sm:text-xs font-semibold tracking-wider uppercase text-blue-100/90">
+      <span>Market Sentiment ({marketSentiment.strength}%)</span>
+      <span class={`text-[10px] font-bold px-2 py-0.5 rounded-full bg-slate-900/50 ${getTextColorClass(marketSentiment.strength)}`}>
+        {marketSentiment.status}
+      </span>
     </div>
   </div>
+
+</div>
 
   <!-- Signal Strength Bar -->
   <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md shadow-sm">
