@@ -15,7 +15,7 @@
   let marketSentiment = $state({ strength: 75, status: "Strong" });
 
   // Signal strength state
-  let signalStrength = $state({ strength: data.profile?.signal || 0, status: "Weak" });
+  let signalStrength = $state({ strength: data.profile?.signal ?? 0, status: "Weak" });
 
   const getSignalStatus = (strength) => {
     if (strength >= 75) return "Strong";
@@ -193,22 +193,6 @@
         Welcome back, <span class="font-semibold text-slate-200">{data.profile?.first_name || 'User'}</span>. Here's your portfolio activity today.
       </p>
     </div>
-
-    <!-- Quick Actions -->
-    <div class="flex items-center gap-3">
-      <a
-        href="/dashboard/deposit"
-        class="inline-flex items-center justify-center px-5 py-2.5 bg-slate-100 hover:bg-white text-slate-950 font-bold text-sm rounded-lg transition-all shadow-sm active:scale-95"
-      >
-        Deposit
-      </a>
-      <a
-        href="/dashboard/trades"
-        class="inline-flex items-center justify-center px-5 py-2.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm rounded-lg transition-all shadow-sm shadow-rose-950/30 active:scale-95"
-      >
-        Trade
-      </a>
-    </div>
   </div>
 
   <!-- KYC Verification Status -->
@@ -263,65 +247,98 @@
     {/if}
   </div>
 
-  <!-- Top Meter Indicators Grid -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-    <!-- Market Sentiment Bar -->
-    <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Market Sentiment</span>
-        <div class="flex items-center gap-2">
-          <span class="text-base font-bold text-slate-200 font-mono">{marketSentiment.strength}%</span>
-          <span class={`text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 ${getTextColorClass(marketSentiment.strength)}`}>
-            {marketSentiment.status}
-          </span>
+  <!-- Unified Balances & Market Sentiment Card -->
+  <div class="relative w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1f5c] via-[#132f7c] to-[#1e3a8a] border border-blue-400/20 p-5 sm:p-6 shadow-lg">
+    <!-- Top Balances Row -->
+    <div class="relative z-10 grid grid-cols-3 gap-3 sm:gap-6">
+      {#each stats as stat, i}
+        <div class={`${i === 1 ? 'text-center' : i === 2 ? 'text-right' : 'text-left'}`}>
+          <p class="text-[11px] sm:text-xs font-semibold uppercase tracking-wider text-blue-200/80">
+            {stat.label}
+          </p>
+          <p class="text-lg sm:text-2xl font-extrabold text-white font-mono tracking-tight mt-1">
+            {data.profile?.currency || '$'}{stat.value}
+          </p>
+          <p class={`text-[11px] font-semibold mt-0.5 ${stat.up ? 'text-emerald-300' : 'text-rose-300'}`}>
+            {stat.change}
+          </p>
         </div>
-      </div>
-      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-        <div class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(marketSentiment.strength)} transition-all duration-500 ease-out`} style="width: {marketSentiment.strength}%;"></div>
-      </div>
+      {/each}
     </div>
 
-    <!-- Signal Strength Bar -->
-    <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md shadow-sm">
-      <div class="flex items-center justify-between mb-3">
-        <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Signal Strength</span>
-        <div class="flex items-center gap-2">
-          <span class="text-base font-bold text-slate-200 font-mono">{signalStrength.strength}%</span>
-          <span class={`text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 ${getTextColorClass(signalStrength.strength)}`}>
-            {signalStrength.status}
-          </span>
-        </div>
+    <!-- Subtle Decorative Wave Graphic -->
+    <div class="relative z-0 my-4 sm:my-5 h-10 sm:h-12 w-full opacity-50 pointer-events-none">
+      <svg viewBox="0 0 600 60" fill="none" preserveAspectRatio="none" class="w-full h-full">
+        <path
+          d="M0 40 C 120 40, 180 42, 260 22 C 340 5, 420 35, 600 18"
+          stroke="rgba(147, 197, 253, 0.7)"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+        <path
+          d="M0 45 C 150 45, 220 48, 300 32 C 380 18, 460 38, 600 28"
+          stroke="rgba(191, 219, 254, 0.35)"
+          stroke-width="1.5"
+          stroke-linecap="round"
+        />
+      </svg>
+    </div>
+
+    <!-- Market Sentiment Bar (Inside Unified Card) -->
+    <div class="relative z-10 space-y-2.5">
+      <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden">
+        <div
+          class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(marketSentiment.strength)} transition-all duration-500 ease-out`}
+          style="width: {marketSentiment.strength}%;"
+        ></div>
       </div>
-      <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
-        <div class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(signalStrength.strength)} transition-all duration-500 ease-out`} style="width: {signalStrength.strength}%;"></div>
+      <div class="flex items-center justify-center gap-2 text-xs sm:text-sm font-semibold tracking-wider uppercase text-blue-100/90">
+        <span>Market Sentiment ({marketSentiment.strength}%)</span>
+        <span class={`text-[11px] font-bold px-2 py-0.5 rounded-full bg-slate-900/50 ${getTextColorClass(marketSentiment.strength)}`}>
+          {marketSentiment.status}
+        </span>
       </div>
     </div>
   </div>
 
-  <!-- Key Performance Metrics Grid -->
-  <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
-    {#each stats as stat}
-      <Card class="bg-slate-900/60 border-slate-800/80 backdrop-blur-md shadow-sm hover:border-slate-700/80 transition-colors">
-        <CardHeader class="flex flex-row items-center justify-between space-y-0 pb-2">
-          <CardTitle class="text-xs font-bold uppercase tracking-wider text-slate-400">{stat.label}</CardTitle>
-          <div class="p-2 bg-slate-800/50 rounded-lg text-slate-400">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="h-4 w-4">
-              <line x1="12" y1="1" x2="12" y2="23"></line>
-              <path d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"></path>
-            </svg>
-          </div>
-        </CardHeader>
-        <CardContent>
-          <div class="text-2xl font-bold text-slate-100 font-mono tracking-tight">
-            {data.profile?.currency || '$'} {stat.value}
-          </div>
-          <p class="text-xs mt-2 font-medium flex items-center gap-1.5">
-            <span class={stat.up ? 'text-emerald-400' : 'text-rose-400'}>{stat.change}</span>
-            <span class="text-slate-500">from last session</span>
-          </p>
-        </CardContent>
-      </Card>
-    {/each}
+  <!-- Signal Strength Bar -->
+  <div class="p-4 rounded-xl bg-slate-900/60 border border-slate-800/80 backdrop-blur-md shadow-sm">
+    <div class="flex items-center justify-between mb-3">
+      <span class="text-xs font-bold uppercase tracking-wider text-slate-400">Signal Strength</span>
+      <div class="flex items-center gap-2">
+        <span class="text-base font-bold text-slate-200 font-mono">{signalStrength.strength}%</span>
+        <span class={`text-xs font-bold px-2 py-0.5 rounded-full bg-slate-800 ${getTextColorClass(signalStrength.strength)}`}>
+          {signalStrength.status}
+        </span>
+      </div>
+    </div>
+    <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+      <div class={`h-full rounded-full bg-gradient-to-r ${getGradientClass(signalStrength.strength)} transition-all duration-500 ease-out`} style="width: {signalStrength.strength}%;"></div>
+    </div>
+  </div>
+
+  <!-- Quick Actions (Full-width & Stacked Vertically on Mobile, Just Above Charts) -->
+  <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
+    <a
+      href="/dashboard/deposit"
+      class="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] hover:from-[#1d4ed8] hover:to-[#3b82f6] text-white font-bold text-sm uppercase tracking-wide rounded-xl transition-all shadow-md shadow-blue-950/40 active:scale-[0.98]"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M12 5v14" />
+        <path d="m19 12-7 7-7-7" />
+      </svg>
+      Deposit
+    </a>
+    <a
+      href="/dashboard/trades"
+      class="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm uppercase tracking-wide rounded-xl transition-all shadow-md shadow-rose-950/30 active:scale-[0.98]"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
+        <path d="M22 7 13.5 15.5 8.5 10.5 2 17" />
+        <path d="M16 7h6v6" />
+      </svg>
+      Trade
+    </a>
   </div>
 
   <!-- Main Trading Section Grid -->
