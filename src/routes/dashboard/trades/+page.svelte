@@ -309,7 +309,7 @@
 		<div class="space-y-1">
 			<h1 class="text-3xl font-extrabold tracking-tight text-white font-serif">Live Trading</h1>
 			<p class="text-slate-400 text-sm">
-				Market chart and simulated leveraged order tools.
+				Market chart and leveraged order tools.
 			</p>
 		</div>
 
@@ -371,11 +371,11 @@
 			<div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
 				<div>
 					<CardTitle class="text-lg font-bold text-slate-100 tracking-tight">Quick Trade</CardTitle>
-					<p class="text-xs text-slate-400 mt-0.5">Configure a simulated {activeMarket.label} order with custom risk parameters</p>
+					<p class="text-xs text-slate-400 mt-0.5">Configure a {activeMarket.label} order with custom risk parameters</p>
 				</div>
 				<div class="flex items-center gap-2 self-start sm:self-auto px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20">
 					<span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-					<span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Demo Mode</span>
+					<span class="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">Trade Mode</span>
 				</div>
 			</div>
 		</CardHeader>
@@ -567,7 +567,7 @@
 			<div class="p-3 bg-slate-950/40 border border-slate-800/60 rounded-lg">
 				<p class="text-xs text-slate-400 leading-relaxed flex items-center gap-2">
 					<span class="text-blue-400 font-bold shrink-0">⚡ Tip:</span>
-					Stop loss and take profit levels are recorded with your demo order.
+					Stop loss and take profit levels are recorded with your trade order.
 				</p>
 			</div>
 		</CardContent>
@@ -661,7 +661,7 @@
 					</table>
 				</div>
 				<p class="border-t border-slate-800/60 px-5 py-3 text-[11px] leading-relaxed text-slate-500">
-					These are simulated orders recorded for your account; they are not sent to a live exchange.
+					These are Trade orders recorded for your account; they are not sent to a live exchange.
 				</p>
 			{/if}
 		</CardContent>
