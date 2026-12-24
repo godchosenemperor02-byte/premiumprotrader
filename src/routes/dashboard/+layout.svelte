@@ -43,7 +43,7 @@
   <aside class="hidden lg:flex flex-col w-64 border-r border-[#1e90ff]/10 bg-[#0d1122]/80 backdrop-blur-xl sticky top-0 h-screen z-20">
     <div class="p-6">
       <a href="/" class="flex items-center gap-2 no-underline" style="font-family:'Playfair Display',serif;">
-        <span class="text-xl font-bold text-[#b7c4ff]">premuim</span>
+        <span class="text-xl font-bold text-[#b7c4ff]">premium</span>
         <span class="text-xl font-bold text-[#e6c364]">FX</span>
       </a>
     </div>
@@ -101,46 +101,53 @@
         <span class="text-lg font-bold text-[#e6c364]">FX</span>
       </a>
 
-      <Sheet>
-        <SheetTrigger>
-          <Button variant="ghost" size="icon" class="text-[#8e90a0]">
-            <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
-          </Button>
-        </SheetTrigger>
-        <SheetContent side="left" class="bg-[#0a0e1a] border-r border-[#1e90ff]/10 p-0 w-64">
-          <div class="flex flex-col h-full">
-            <div class="p-6">
-              <span class="text-xl font-bold text-[#b7c4ff]" style="font-family:'Playfair Display',serif;"></span>
-              <span class="text-xl font-bold text-[#e6c364]" style="font-family:'Playfair Display',serif;">FX</span>
-            </div>
-            <nav class="flex-1 px-4 space-y-1">
-              {#each navLinks as link}
-                <a
-                  href={link.href}
-                  class={cn(
-                    "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
-                    isActive(link.href) 
-                      ? "bg-[#1642c1]/20 text-[#e6c364]" 
-                      : "text-[#8e90a0]"
-                  )}
-                >
-                  {@html link.icon}
-                  {link.name}
-                </a>
-              {/each}
-            </nav>
-            <div class="p-4 border-t border-[#1e90ff]/10">
-               <Button 
-                variant="ghost" 
-                class="w-full justify-start text-[#f87171] hover:bg-red-500/10"
-                onclick={handleLogout}
-              >
-                Sign Out
+      <div class="flex items-center gap-1">
+        <Button variant="ghost" size="icon" class="text-[#8e90a0] hover:text-[#dfe2f3]" aria-label="Notifications">
+          <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+        </Button>
+        <Sheet>
+          <SheetTrigger>
+            {#snippet child({ props })}
+              <Button {...props} variant="ghost" size="icon" class="text-[#8e90a0]" aria-label="Open menu">
+                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="12" y2="12"/><line x1="3" x2="21" y1="6" y2="6"/><line x1="3" x2="21" y1="18" y2="18"/></svg>
               </Button>
+            {/snippet}
+          </SheetTrigger>
+          <SheetContent side="left" class="bg-[#0a0e1a] border-r border-[#1e90ff]/10 p-0 w-64">
+            <div class="flex flex-col h-full">
+              <div class="p-6">
+                <span class="text-xl font-bold text-[#b7c4ff]" style="font-family:'Playfair Display',serif;"></span>
+                <span class="text-xl font-bold text-[#e6c364]" style="font-family:'Playfair Display',serif;">FX</span>
+              </div>
+              <nav class="flex-1 px-4 space-y-1">
+                {#each navLinks as link}
+                  <a
+                    href={link.href}
+                    class={cn(
+                      "flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all",
+                      isActive(link.href) 
+                        ? "bg-[#1642c1]/20 text-[#e6c364]" 
+                        : "text-[#8e90a0]"
+                    )}
+                  >
+                    {@html link.icon}
+                    {link.name}
+                  </a>
+                {/each}
+              </nav>
+              <div class="p-4 border-t border-[#1e90ff]/10">
+                 <Button 
+                  variant="ghost" 
+                  class="w-full justify-start text-[#f87171] hover:bg-red-500/10"
+                  onclick={handleLogout}
+                >
+                  Sign Out
+                </Button>
+              </div>
             </div>
-          </div>
-        </SheetContent>
-      </Sheet>
+          </SheetContent>
+        </Sheet>
+      </div>
     </header>
 
     <!-- MAIN CONTENT -->
@@ -161,7 +168,7 @@
             <span class="text-[10px] font-bold text-[#b7c4ff] uppercase tracking-wider">Market Open</span>
           </div>
           <Separator orientation="vertical" class="h-6 bg-[#444654]" />
-          <Button variant="ghost" size="icon" class="text-[#8e90a0] hover:text-[#dfe2f3]">
+          <Button variant="ghost" size="icon" class="text-[#8e90a0] hover:text-[#dfe2f3]" aria-label="Notifications">
             <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
           </Button>
         </div>
