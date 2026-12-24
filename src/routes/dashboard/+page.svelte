@@ -6,7 +6,6 @@
 
   // Reactive stats state
   let stats = $state([
-    { label: "Total Balance", value: data.profile?.balance ?? 0, change: "+12.4%", up: true },
     { label: "Profits", value: data.profile?.profit ?? 0, change: "+8.2%", up: true },
     { label: "Capital", value: data.profile?.capital ?? 0, change: "+91.9%", up: true }
   ]);
@@ -248,7 +247,7 @@
   </div>
 
   <!-- Unified Balances & Market Sentiment Card -->
-  <div class="relative w-full overflow-hidden rounded-2xl bg-gradient-to-br from-[#0b1f5c] via-[#132f7c] to-[#1e3a8a] border border-blue-400/20 p-5 sm:p-6 shadow-lg">
+  <div class="relative w-full overflow-hidden rounded-2xl bg-transparent border p-5 sm:p-6 shadow-lg">
     <!-- Top Balances Row -->
     <div class="relative z-10 grid grid-cols-3 gap-3 sm:gap-6">
       {#each stats as stat, i}
@@ -321,7 +320,7 @@
   <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full">
     <a
       href="/dashboard/deposit"
-      class="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-gradient-to-r from-[#1e3a8a] to-[#2563eb] hover:from-[#1d4ed8] hover:to-[#3b82f6] text-white font-bold text-sm uppercase tracking-wide rounded-xl transition-all shadow-md shadow-blue-950/40 active:scale-[0.98]"
+      class="w-full sm:w-auto sm:flex-1 inline-flex items-center justify-center gap-2 px-5 py-3.5 bg-white text-black font-bold text-sm uppercase tracking-wide rounded-xl transition-all shadow-md active:scale-[0.98]"
     >
       <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" class="w-4 h-4">
         <path d="M12 5v14" />
