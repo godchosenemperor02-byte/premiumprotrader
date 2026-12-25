@@ -206,7 +206,10 @@
 </script>
 
 <div class="max-w-[1600px] mx-auto p-3 sm:p-5 lg:p-8 space-y-5 sm:space-y-6 text-slate-100">
-  
+  <h1 class="text-2xl sm:text-3xl font-semibold tracking-tight text-slate-100">
+    Welcome back{data.profile?.first_name ? `, ${data.profile.first_name}` : ''}
+  </h1>
+
   <!-- KYC Verification Status -->
   <div
     class={`flex items-center justify-between gap-3 p-3 sm:p-4 rounded-xl border ${
