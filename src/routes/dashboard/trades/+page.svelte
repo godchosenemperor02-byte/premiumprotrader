@@ -261,20 +261,21 @@
 		script.type = "text/javascript";
 		script.src = "https://s3.tradingview.com/external-embedding/embed-widget-advanced-chart.js";
 		script.async = true;
+		const isLightTheme = document.documentElement.dataset.appTheme === "light";
 		script.innerHTML = JSON.stringify({
 			autosize: true,
 			symbol,
 			interval: "1",
 			timezone: "Etc/UTC",
-			theme: "dark",
+			theme: isLightTheme ? "light" : "dark",
 			style: "1",
 			locale: "en",
 			enable_publishing: false,
 			hide_side_toolbar: false,
 			allow_symbol_change: false,
 			calendar: false,
-			backgroundColor: "rgba(15, 23, 42, 0.6)",
-			gridColor: "rgba(30, 41, 59, 0.5)",
+			backgroundColor: isLightTheme ? "rgba(255, 255, 255, 1)" : "rgba(15, 23, 42, 0.6)",
+			gridColor: isLightTheme ? "rgba(226, 232, 240, 0.8)" : "rgba(30, 41, 59, 0.5)",
 			hide_top_toolbar: false,
 			save_image: false,
 			support_host: "https://www.tradingview.com"
@@ -290,6 +291,11 @@
 
 	onMount(() => {
 		loadTradingViewScript();
+		const themeObserver = new MutationObserver(() => loadTradingViewScript());
+		themeObserver.observe(document.documentElement, {
+			attributes: true,
+			attributeFilter: ["data-app-theme"]
+		});
 
 		const handleFullscreenChange = () => {
 			isFullscreen = !!document.fullscreenElement;
@@ -299,6 +305,7 @@
 
 		return () => {
 			if (timer) clearTimeout(timer);
+			themeObserver.disconnect();
 			document.removeEventListener("fullscreenchange", handleFullscreenChange);
 		};
 	});

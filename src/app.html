@@ -4,6 +4,28 @@
 		<meta charset="utf-8" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<meta name="text-scale" content="scale" />
+		<script>
+			(() => {
+				const path = window.location.pathname;
+				const isThemedPage =
+					path === '/admin' ||
+					path.startsWith('/admin/') ||
+					path === '/dashboard' ||
+					path.startsWith('/dashboard/');
+				if (!isThemedPage) return;
+
+				let theme = 'dark';
+				try {
+					const savedTheme = localStorage.getItem('premiumprotrader-theme');
+					if (savedTheme === 'light' || savedTheme === 'dark') theme = savedTheme;
+				} catch (error) {
+					console.error('Unable to read the saved theme preference.', error);
+				}
+
+				document.documentElement.dataset.appTheme = theme;
+				document.documentElement.classList.toggle('dark', theme === 'dark');
+			})();
+		</script>
 		<!-- Smartsupp Live Chat script -->
 <!-- Smartsupp Live Chat script -->
 <script type="text/javascript">

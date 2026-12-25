@@ -71,7 +71,8 @@
       };
     }, 1000);
 
-    loadTradingViewScript("tv-symbol-overview", {
+    let widgetTheme = document.documentElement.dataset.appTheme ?? "dark";
+    const symbolOverviewConfig = {
       symbols: [
         ["Apple", "NASDAQ:AAPL|1D"],
         ["Google", "NASDAQ:GOOGL|1D"],
@@ -81,7 +82,7 @@
       width: "100%",
       height: "100%",
       locale: "en",
-      colorTheme: "dark",
+      colorTheme: widgetTheme,
       autosize: true,
       showVolume: false,
       showMA: false,
@@ -107,10 +108,10 @@
       wickUpColor: "#10b981",
       wickDownColor: "#ef4444",
       isTransparent: true
-    });
+    };
 
-    loadTradingViewScript("tv-market-overview", {
-      colorTheme: "dark",
+    const marketOverviewConfig = {
+      colorTheme: widgetTheme,
       dateRange: "12M",
       showFloatingTooltip: false,
       isTransparent: true,
@@ -163,12 +164,31 @@
       height: "100%",
       showSymbolLogo: true,
       showChart: true
+    };
+
+    loadTradingViewScript("tv-symbol-overview", symbolOverviewConfig);
+    loadTradingViewScript("tv-market-overview", marketOverviewConfig);
+
+    const themeObserver = new MutationObserver(() => {
+      const nextTheme = document.documentElement.dataset.appTheme ?? "dark";
+      if (nextTheme === widgetTheme) return;
+
+      widgetTheme = nextTheme;
+      symbolOverviewConfig.colorTheme = nextTheme;
+      marketOverviewConfig.colorTheme = nextTheme;
+      loadTradingViewScript("tv-symbol-overview", symbolOverviewConfig);
+      loadTradingViewScript("tv-market-overview", marketOverviewConfig);
+    });
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-app-theme"]
     });
 
     return () => {
       clearInterval(interval);
       clearInterval(sentimentInterval);
       clearInterval(signalStatusInterval);
+      themeObserver.disconnect();
     };
   });
 

@@ -129,3 +129,226 @@
 		@apply font-sans;
 	}
 }
+
+html[data-app-theme='light'] .admin-theme,
+html[data-app-theme='light'] .dashboard-theme {
+	color-scheme: light;
+	background-color: #f8fafc;
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] body {
+	background-color: #f8fafc;
+}
+
+html[data-app-theme='light'] .admin-theme [class~='bg-[#111827]'],
+html[data-app-theme='light'] .admin-theme [class~='bg-[#111827]/50'],
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#0a0e1a]'],
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#0a0e1a]/50'],
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#111827]'],
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#111827]/50'] {
+	background-color: #f8fafc;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#0d1122]/80'],
+html[data-app-theme='light'] .dashboard-theme [class~='bg-[#1642c1]/10'] {
+	background-color: #ffffff;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='bg-gray-950'], [class~='bg-gray-950/40'], [class~='bg-gray-950/60'],
+	[class~='bg-gray-900'], [class~='bg-gray-900/40'], [class~='bg-gray-900/60'], [class~='bg-gray-900/70'], [class~='bg-gray-900/80'],
+	[class~='bg-gray-850'], [class~='bg-gray-800'], [class~='bg-gray-800/50'], [class~='bg-gray-800/80'],
+	[class~='bg-slate-950'], [class~='bg-slate-950/40'], [class~='bg-slate-950/50'], [class~='bg-slate-950/60'], [class~='bg-slate-950/75'], [class~='bg-slate-950/80'], [class~='bg-slate-950/95'],
+	[class~='bg-slate-900'], [class~='bg-slate-900/40'], [class~='bg-slate-900/50'], [class~='bg-slate-900/60'], [class~='bg-slate-900/70'], [class~='bg-slate-900/80'], [class~='bg-slate-900/90'], [class~='bg-slate-900/95'],
+	[class~='bg-slate-800'], [class~='bg-slate-800/40'], [class~='bg-slate-800/80'],
+	[class~='bg-zinc-950'], [class~='bg-zinc-900'], [class~='bg-zinc-900/40'], [class~='bg-zinc-900/80'],
+	[class~='bg-zinc-800'], [class~='bg-zinc-800/80'], [class~='bg-zinc-800/90']
+) {
+	background-color: #ffffff;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='bg-gray-700'], [class~='bg-slate-700'], [class~='bg-slate-800/40']
+) {
+	background-color: #f1f5f9;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='bg-slate-950/75'], [class~='bg-slate-950/80'], [class~='bg-slate-950/95'],
+	[class~='bg-zinc-950/80']
+)[class~='fixed'] {
+	background-color: rgb(15 23 42 / 35%);
+}
+
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-gray-800']:hover,
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-gray-700']:hover,
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-slate-800']:hover,
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-slate-700']:hover,
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-zinc-800']:hover,
+html[data-app-theme='light'] .admin-theme [class*='hover:bg-zinc-700']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-gray-800']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-gray-700']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-slate-800']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-slate-700']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-zinc-800']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:bg-zinc-700']:hover {
+	background-color: #f1f5f9;
+}
+
+html[data-app-theme='light'] .admin-theme [class~='text-gray-100'],
+html[data-app-theme='light'] .admin-theme [class~='text-gray-200'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-100'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-200'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-100'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-200'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-100'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-200'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-100'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-200'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-100'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-200'] {
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] .admin-theme [class~='text-gray-300'],
+html[data-app-theme='light'] .admin-theme [class~='text-gray-400'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-300'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-400'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-300'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-400'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-300'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-400'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-300'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-400'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-300'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-400'] {
+	color: #334155;
+}
+
+html[data-app-theme='light'] .admin-theme [class~='text-gray-500'],
+html[data-app-theme='light'] .admin-theme [class~='text-gray-600'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-500'],
+html[data-app-theme='light'] .admin-theme [class~='text-slate-600'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-500'],
+html[data-app-theme='light'] .admin-theme [class~='text-zinc-600'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-500'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-gray-600'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-500'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-slate-600'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-500'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-zinc-600'] {
+	color: #64748b;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class~='text-[#dfe2f3]'] {
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class~='text-[#8e90a0]'],
+html[data-app-theme='light'] .dashboard-theme [class~='text-[#444654]'] {
+	color: #64748b;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class~='text-[#b7c4ff]'] {
+	color: #334155;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class~='text-[#e6c364]'] {
+	color: #a16207;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='text-blue-100'], [class~='text-blue-200'], [class~='text-blue-300'], [class~='text-blue-400']
+) {
+	color: #1d4ed8;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='text-emerald-200'], [class~='text-emerald-300'], [class~='text-emerald-400']
+) {
+	color: #047857;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='text-green-200'], [class~='text-green-500']
+) {
+	color: #166534;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='text-rose-100'], [class~='text-rose-200'], [class~='text-rose-300'], [class~='text-rose-400'],
+	[class~='text-red-200'], [class~='text-red-400']
+) {
+	color: #be123c;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='text-amber-300'], [class~='text-amber-400']
+) {
+	color: #b45309;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) [class~='text-white'] {
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-blue-700'],
+	[class~='bg-purple-600'], [class~='bg-rose-500'], [class~='bg-rose-600'],
+	[class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-emerald-500'],
+	[class~='bg-emerald-600'], [class~='bg-gradient-to-tr']
+)[class~='text-white'] {
+	color: #ffffff;
+}
+
+html[data-app-theme='light'] .admin-theme [class*='border-gray-800'],
+html[data-app-theme='light'] .admin-theme [class*='border-gray-700'],
+html[data-app-theme='light'] .admin-theme [class*='border-slate-800'],
+html[data-app-theme='light'] .admin-theme [class*='border-slate-700'],
+html[data-app-theme='light'] .admin-theme [class*='border-zinc-800'],
+html[data-app-theme='light'] .admin-theme [class*='border-zinc-700'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-gray-800'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-gray-700'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-slate-800'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-slate-700'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-zinc-800'],
+html[data-app-theme='light'] .dashboard-theme [class*='border-zinc-700'] {
+	border-color: #e2e8f0;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class*='border-[#1e90ff]'] {
+	border-color: #cbd5e1;
+}
+
+html[data-app-theme='light'] .dashboard-theme [class*='hover:text-[#dfe2f3]']:hover {
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] .admin-theme [class*='hover:text-white']:hover,
+html[data-app-theme='light'] .dashboard-theme [class*='hover:text-white']:hover {
+	color: #0f172a;
+}
+
+html[data-app-theme='light'] :is(.admin-theme, .dashboard-theme) :is(
+	[class~='bg-blue-500'], [class~='bg-blue-600'], [class~='bg-blue-700'],
+	[class~='bg-purple-600'], [class~='bg-rose-500'], [class~='bg-rose-600'],
+	[class~='bg-red-500'], [class~='bg-red-600'], [class~='bg-emerald-500'],
+	[class~='bg-emerald-600'], [class~='bg-gradient-to-tr']
+)[class*='hover:text-white']:hover {
+	color: #ffffff;
+}
+
+html[data-app-theme='light'] .admin-theme [class~='divide-gray-800'] > :not([hidden]) ~ :not([hidden]),
+html[data-app-theme='light'] .dashboard-theme [class~='divide-gray-800'] > :not([hidden]) ~ :not([hidden]) {
+	border-color: #e2e8f0;
+}
+
+html[data-app-theme='light'] .admin-theme input,
+html[data-app-theme='light'] .admin-theme select,
+html[data-app-theme='light'] .admin-theme textarea,
+html[data-app-theme='light'] .dashboard-theme input,
+html[data-app-theme='light'] .dashboard-theme select,
+html[data-app-theme='light'] .dashboard-theme textarea {
+	color-scheme: light;
+}

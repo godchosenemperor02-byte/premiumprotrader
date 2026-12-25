@@ -1,5 +1,6 @@
 <script>
  import { Button } from "$lib/components/ui/button";
+ import ThemeToggle from "$lib/components/ThemeToggle.svelte";
  import { supabase } from "$lib/supabase";
  import { goto } from "$app/navigation";
 
@@ -22,7 +23,7 @@
 </script>
 
 <!-- Admin Dashboard Layout Wrapper -->
-<div class="min-h-screen bg-[#111827] flex font-sans antialiased text-gray-100">
+<div class="admin-theme min-h-screen bg-[#111827] flex font-sans antialiased text-gray-100">
 
   <!-- ================= MOBILE OVERLAY BACKDROP ================= -->
   {#if mobileOpen}
@@ -197,6 +198,7 @@
 
       <!-- Right side: Status Quick-badges -->
       <div class="flex items-center gap-4">
+        <ThemeToggle />
         <!-- Live System Node Status Indicator -->
         <div class="flex items-center gap-2 px-3 py-1.5 bg-gray-950 border border-gray-800/80 rounded-lg text-xs font-medium text-gray-400">
           <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>

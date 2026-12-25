@@ -4,6 +4,7 @@
   import { invalidate } from '$app/navigation';
   import { onMount } from 'svelte';
   import { page } from '$app/stores';
+  import { applyThemeForPath } from '$lib/theme.svelte.js';
 
   let { children, data } = $props();
 
@@ -21,6 +22,10 @@
   
   let currentUrl = $derived($page.url.href || siteOrigin);
   let ogImageUrl = `${siteOrigin}/gj.jpg`; 
+
+  $effect(() => {
+    applyThemeForPath($page.url.pathname);
+  });
 
   onMount(() => {
     if (!supabase) return;

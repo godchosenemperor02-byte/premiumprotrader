@@ -6,6 +6,7 @@
   import { page } from "$app/state";
   import { supabase } from "$lib/supabase";
   import { goto } from "$app/navigation";
+  import ThemeToggle from "$lib/components/ThemeToggle.svelte";
 
   let { children,data } = $props();
  
@@ -33,7 +34,7 @@
   const isActive = (href) => page.url.pathname === href;
 </script>
 
-<div class="min-h-screen bg-[#0a0e1a] text-[#dfe2f3] flex font-sans overflow-hidden">
+<div class="dashboard-theme min-h-screen bg-[#0a0e1a] text-[#dfe2f3] flex font-sans overflow-hidden">
   <!-- Grain overlay -->
   <div class="pointer-events-none fixed inset-0 z-[999] opacity-[0.02]"
     style="background-image:url('data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 width=%22300%22 height=%22300%22><filter id=%22n%22><feTurbulence type=%22fractalNoise%22 baseFrequency=%220.9%22 numOctaves=%224%22 stitchTiles=%22stitch%22/><feColorMatrix type=%22saturate%22 values=%220%22/></filter><rect width=%22300%22 height=%22300%22 filter=%22url(%23n)%22 opacity=%221%22/></svg>');">
@@ -102,6 +103,7 @@
       </a>
 
       <div class="flex items-center gap-1">
+        <ThemeToggle />
         <Button variant="ghost" size="icon" class="text-[#8e90a0] hover:text-[#dfe2f3]" aria-label="Notifications">
           <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
         </Button>
@@ -163,6 +165,7 @@
           />
         </div>
         <div class="flex items-center gap-4">
+          <ThemeToggle />
           <div class="flex items-center gap-2 px-3 py-1.5 bg-[#1642c1]/10 border border-[#1642c1]/20 rounded-full">
             <span class="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span>
             <span class="text-[10px] font-bold text-[#b7c4ff] uppercase tracking-wider">Market Open</span>
