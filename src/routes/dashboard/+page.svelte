@@ -6,8 +6,10 @@
 
   // Reactive stats state
   let stats = $state([
-    { label: "Profits", value: data.profile?.profit ?? 0, change: "+8.2%", up: true },
-    { label: "Capital", value: data.profile?.capital ?? 0, change: "+91.9%", up: true }
+    
+    { label: "Capital", value: data.profile?.capital ?? 0, change: "+91.9%", up: true },
+{ label: "Profits", value: data.profile?.profit ?? 0, change: "+8.2%", up: true },
+{ label: "Balance", value: data.balance?. balance ?? 0, change: "+18.2%", up: true }
   ]);
 
   // Market sentiment state (50-100)
